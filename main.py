@@ -17,26 +17,22 @@ filename = "task.json"
 
 def load_tasks():
 	try:
-		with open(filename, "r") as f:
+		with open(filename, "r", encoding='utf-8') as f:
 			return json.load(f)
 	except FileNotFoundError:
 		return []
 
 
 def save_tasks(tasks):
-	with open(filename, "w") as f:
+	with open(filename, "w", encoding='utf-8') as f:
 		json.dump(tasks, f, ensure_ascii=False, indent=2)
 
 
 def add_task(task):
-	try:
-		tasks = load_tasks()
-		tasks.append(task)
-		save_tasks(tasks)
-		print("Задача успешно добавлена.")
-		return
-	except (FileNotFoundError, json.JSONDecodeError) as e:
-		print(f"Ошибка добавления задачи {e}")
+	tasks = load_tasks()
+	tasks.append(task)
+	save_tasks(tasks)
+	print("Задача успешно добавлена.")
 
 
 def get_next_id():
@@ -50,45 +46,35 @@ def get_next_id():
 
 
 def read_all_tasks():
-	try:
-		tasks = load_tasks()
-		if not tasks:
-			return print("Задач на текущий момент нет")
-		for task in tasks:
-			print("ID:", task["id"], "Название:", task["title"], "Status:", task["result"])
-	except (FileNotFoundError, json.decoder.JSONDecodeError) as e:
-		print("Ошибка открытия файла: %s" % e)
+	tasks = load_tasks()
+	if not tasks:
+		return print("Задач на текущий момент нет")
+	for task in tasks:
+		print("ID:", task["id"], "Название:", task["title"], "Status:", task["result"])
 
 
 def read_description(id):
-	try:
-		tasks = load_tasks()
-		if not tasks:
-			return print("Задач нет. Сначала создайте задачу, после чего будет доступен просмотр подробностей")
-		for task in tasks:
-			if task["id"] == id:
-				return print(task["description"])
-		else:
-			print("Задача не найдена.")
-
-	except (FileNotFoundError, json.decoder.JSONDecodeError, KeyError) as e:
-		print(e)
+	tasks = load_tasks()
+	if not tasks:
+		return print("Задач нет. Сначала создайте задачу, после чего будет доступен просмотр подробностей")
+	for task in tasks:
+		if task["id"] == id:
+			return print(task["description"])
+	else:
+		print("Задача не найдена.")
 
 
 def change_status(id, status):
-	try:
-		tasks = load_tasks()
-		if not tasks:
-			return print("Задач нет. Сначала создайте задачу, после чего будет доступен просмотр подробностей")
-		for task in tasks:
-			if task["id"] == id:
-				task["result"] = status
-				save_tasks(tasks)
-				break
-		else:
-			print("Задачи по такому ID не найдена")
-	except (FileNotFoundError, json.decoder.JSONDecodeError, KeyError) as e:
-		print("Ошибка открытия файла, проверьте его состояние или создайте новый")
+	tasks = load_tasks()
+	if not tasks:
+		return print("Задач нет. Сначала создайте задачу, после чего будет доступен просмотр подробностей")
+	for task in tasks:
+		if task["id"] == id:
+			task["result"] = status
+			save_tasks(tasks)
+			break
+	else:
+		print("Задачи по такому ID не найдена")
 
 
 def filter_tasks(status):
@@ -160,8 +146,10 @@ def main():
 					change = int(input("Выберите статус\n1. Открыт\n2. Закрыт\nВыбор: "))
 					if change == 1:
 						change_status(id, False)
+						print("Статус открыт!")
 					elif change == 2:
 						change_status(id, True)
+						print("Статус закрыт!")
 					else:
 						print("Неверный выбор")
 				except ValueError:
